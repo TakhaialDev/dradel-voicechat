@@ -2,36 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Light mode tokens ────────────────────────────────────────────── */
 :root {
-  --primary-a1: #c19b41;
-  --primary-a2: #836a2c;
-  --secondary-a1: #0b1d3a;
-  --gradient-gold: linear-gradient(135deg, var(--primary-a2) 0%, var(--primary-a1) 100%);
+  --background: #faf8f4;
+  --foreground: #0a0800;
+  --card: rgba(255, 255, 255, 0.85);
+  --card-foreground: #0a0800;
+  --border: rgba(248, 193, 58, 0.25);
+  --primary: #b8860b;
+  --primary-foreground: #ffffff;
+  --muted: #f3ede0;
+  --muted-foreground: #7a6535;
+  --accent: #f0e8cf;
 }
+
+/* ─── Dark mode tokens ─────────────────────────────────────────────── */
+.dark {
+  --background: #020201;
+  --foreground: #f5f0e8;
+  --card: rgba(255, 255, 255, 0.04);
+  --card-foreground: #f5f0e8;
+  --border: rgba(248, 193, 58, 0.2);
+  --primary: #f8c13a;
+  --primary-foreground: #020201;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: rgba(245, 240, 232, 0.5);
+  --accent: rgba(248, 193, 58, 0.08);
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
 
 body {
-  @apply antialiased text-white;
-  background-color: var(--secondary-a1);
+  @apply antialiased;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans, sans-serif);
 }
 
+/* ─── Gold gradient utility ────────────────────────────────────────── */
+.adel-gradient {
+  background: linear-gradient(135deg, #836a2c 0%, #f8c13a 50%, #c19b41 100%);
+}
+
+.adel-gradient-text {
+  background: linear-gradient(135deg, #836a2c 0%, #f8c13a 60%, #c19b41 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Button classes ───────────────────────────────────────────────── */
 @layer components {
-  .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold text-white transition-all duration-200;
-    background: var(--gradient-gold);
-    box-shadow: 0 4px 20px rgba(193, 155, 65, 0.35);
+  .btn-call {
+    @apply inline-flex items-center justify-center gap-3 rounded-full font-semibold text-[#020201] transition-all duration-200;
+    background: linear-gradient(135deg, #836a2c 0%, #f8c13a 50%, #c19b41 100%);
+    box-shadow: 0 4px 24px rgba(248, 193, 58, 0.35);
   }
-  .btn-gold:hover {
-    @apply opacity-90 scale-[1.02];
+  .btn-call:hover { @apply opacity-90 scale-[1.02]; }
+
+  .btn-end {
+    @apply inline-flex items-center justify-center gap-3 rounded-full font-semibold text-white transition-all duration-200;
+    background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
   }
-  .btn-gold-outline {
+  .btn-end:hover { @apply opacity-90 scale-[1.02]; }
+
+  .btn-outline-gold {
     @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200;
-    @apply border-2 border-[var(--primary-a1)] text-[var(--primary-a1)] bg-white/95;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    background: transparent;
   }
-  .btn-gold-outline:hover {
-    @apply bg-[var(--primary-a1)] text-white;
+  .btn-outline-gold:hover {
+    background: var(--accent);
   }
-  .voice-card {
-    @apply rounded-3xl border border-white/10 bg-white shadow-2xl overflow-hidden;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
-  }
+}
+
+/* ─── Orb pulse rings (active call) ───────────────────────────────── */
+.orb-ring {
+  position: absolute;
+  border-radius: 50%;
+  animation: orb-pulse 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes orb-pulse {
+  0%   { transform: scale(0.92); opacity: 0.5; }
+  50%  { transform: scale(1.06); opacity: 0.15; }
+  100% { transform: scale(0.92); opacity: 0.5; }
+}
+
+/* ─── Floating particles ───────────────────────────────────────────── */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: float-particle linear infinite;
+  pointer-events: none;
+}
+@keyframes float-particle {
+  0%   { transform: translateY(0) translateX(0) scale(1);   opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-90px) translateX(18px) scale(0.5); opacity: 0; }
 }

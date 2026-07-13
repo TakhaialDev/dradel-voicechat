@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import CallAndEndButton from "./CallAndEndButton";
-import ToyotaLogo from "./ToyotaLogo";
+import DrAdelLogo from "./DrAdelLogo";
 import gsap from "gsap";
 import OnGoingCall from "./OnGoingCall";
 import { useConversation } from "@11labs/react";
@@ -23,7 +23,7 @@ function isAndroid() {
 const ANDROID_HANDOFF_AFTER_RING_MS = 450;
 const RINGTONE_SRC = "/ringtone.mp3";
 
-const PhoneCalling = () => {
+const PhoneCalling = ({ chatUrl }) => {
     const [isCalling, setIsCalling] = useState(null);
     const [time, setTime] = useState(0);
     const [token, setToken] = useState(null);
@@ -49,16 +49,12 @@ const PhoneCalling = () => {
     };
 
     const closeConnection = () => {
-        console.log("Disconnected");
         setIsCalling(false);
     };
 
-    /** Must be called synchronously inside the user's tap/click handler. */
     const playRingtoneOnceFromUserTap = () => {
         const audio = audioElement.current ?? new Audio(RINGTONE_SRC);
-        if (!audioElement.current) {
-            audioElement.current = audio;
-        }
+        if (!audioElement.current) audioElement.current = audio;
 
         ringDoneRef.current = new Promise((resolve) => {
             let settled = false;
@@ -68,173 +64,110 @@ const PhoneCalling = () => {
                 audio.removeEventListener("ended", finish);
                 resolve();
             };
-
             audio.loop = false;
             audio.currentTime = 0;
             audio.addEventListener("ended", finish);
-            const playPromise = audio.play();
-            if (playPromise) {
-                playPromise.catch((err) => {
-                    console.warn("Ringtone play blocked:", err);
-                    finish();
-                });
-            }
+            const p = audio.play();
+            if (p) p.catch((err) => { console.warn("Ringtone blocked:", err); finish(); });
             setTimeout(finish, 2200);
         });
     };
 
     const conversation = useConversation({
-        connectionDelay: {
-            android: 800,
-            ios: 0,
-            default: 0,
-        },
-        onConnect: () => {
-            stopRingtone();
-            setConnecting(false);
-            console.log("Connected");
-        },
-        onDisconnect: () => {
-            stopMic();
-            sessionStartedRef.current = false;
-            closeConnection();
-        },
-        onMessage: (message) => console.log("Message:", message),
-        onError: (error) => console.error("Error:", error),
+        connectionDelay: { android: 800, ios: 0, default: 0 },
+        onConnect: () => { stopRingtone(); setConnecting(false); },
+        onDisconnect: () => { stopMic(); sessionStartedRef.current = false; closeConnection(); },
+        onMessage: (msg) => console.log("Message:", msg),
+        onError: (err) => console.error("Error:", err),
     });
 
     useEffect(() => {
-        if (!isCalling) {
-            setConnecting(false);
-            setToken(null);
-            return;
-        }
-
+        if (!isCalling) { setConnecting(false); setToken(null); return; }
         setConnecting(true);
-
         let cancelled = false;
         fetchSignedConversationUrl()
-            .then((url) => {
-                if (!cancelled) setToken(url);
-            })
+            .then((url) => { if (!cancelled) setToken(url); })
             .catch((err) => {
                 console.error(err);
                 stopRingtone();
                 alert(err.message || "Could not start the call. Please try again.");
                 setIsCalling(false);
             });
-
-        return () => {
-            cancelled = true;
-        };
+        return () => { cancelled = true; };
     }, [isCalling]);
 
     useEffect(() => {
         let cancelled = false;
-
         async function syncSession() {
             if (!isCalling) {
-                stopRingtone();
-                stopMic();
-                sessionStartedRef.current = false;
-                try {
-                    await conversation.endSession();
-                } catch {
-                    // already closed
-                }
+                stopRingtone(); stopMic(); sessionStartedRef.current = false;
+                try { await conversation.endSession(); } catch { /* already closed */ }
                 return;
             }
-
             if (!token || sessionStartedRef.current) return;
-
             await ringDoneRef.current;
             stopMic();
-
-            if (isAndroid()) {
-                await new Promise((resolve) =>
-                    setTimeout(resolve, ANDROID_HANDOFF_AFTER_RING_MS)
-                );
-            }
+            if (isAndroid()) await new Promise(r => setTimeout(r, ANDROID_HANDOFF_AFTER_RING_MS));
             if (cancelled || !isCalling) return;
-
             sessionStartedRef.current = true;
             await conversation.startSession({ signedUrl: token });
         }
-
         syncSession().catch((err) => {
             console.error(err);
             sessionStartedRef.current = false;
             alert("Could not connect the voice call. Please try again.");
             setIsCalling(false);
         });
-
-        return () => {
-            cancelled = true;
-        };
+        return () => { cancelled = true; };
     }, [isCalling, token]);
 
     useEffect(() => {
         let timer = null;
-        if (isCalling && !connecting) {
-            timer = setInterval(() => setTime((prev) => prev + 1), 1000);
-        } else {
-            setTime(0);
-        }
+        if (isCalling && !connecting) timer = setInterval(() => setTime(p => p + 1), 1000);
+        else setTime(0);
         return () => clearInterval(timer);
     }, [isCalling, connecting]);
 
+    /* GSAP — only animate icon rotation + timer fade-in.
+       No position transforms so logo is never clipped. */
     useEffect(() => {
         timeline.pause();
-        timeline.to(".brand-logo-call", { top: "10%" });
-        timeline.to(".call-button", { bottom: "10%" }, "<");
-        timeline.to(".call-button .icon", { rotate: 135 }, "<");
-        timeline.to(".call-info", { opacity: 1 });
+        timeline.to(".call-button .icon", { rotate: 135 });
+        timeline.to(".call-info", { opacity: 1 }, "<");
     }, [timeline]);
 
     useEffect(() => {
-        if (isCalling) {
-            timeline.play();
-        } else if (isCalling === false) {
-            timeline.reverse();
-        }
+        if (isCalling) timeline.play();
+        else if (isCalling === false) timeline.reverse();
     }, [isCalling, timeline]);
 
     const clickHandler = () => {
-        if (isCalling) {
-            setIsCalling(false);
-            return;
-        }
-
-        // Play ring on the same user gesture — required on Android/iOS.
+        if (isCalling) { setIsCalling(false); return; }
         playRingtoneOnceFromUserTap();
-
         navigator.mediaDevices
             .getUserMedia({ audio: true })
-            .then((media) => {
-                mediaRef.current = media;
-                setIsCalling(true);
-            })
-            .catch((err) => {
-                stopRingtone();
-                alert(`${err}, please allow mic permission`);
-            });
+            .then((media) => { mediaRef.current = media; setIsCalling(true); })
+            .catch((err) => { stopRingtone(); alert(`${err}, please allow mic permission`); });
     };
 
     return (
-        <section className="voice-card w-full min-h-[580px] sm:min-h-[640px] mx-auto flex flex-col flex-1">
-            <div className="relative flex-1 flex justify-center items-center bg-gradient-to-b from-stone-50 to-stone-100 min-h-[520px]">
-                <ToyotaLogo />
+        <section className="w-full mx-auto flex flex-col">
+            {/* Flex column — timer is in flow with opacity-0 so it reserves space
+                without creating a visible gap. No absolute positioning = no clipping. */}
+            <div className="flex flex-col items-center justify-center gap-5 py-10">
+                <DrAdelLogo isCalling={!!isCalling} />
                 <OnGoingCall time={time} connecting={connecting} />
                 <CallAndEndButton isCalling={isCalling} onClick={clickHandler} />
                 {!isCalling && !connecting && (
                     <a
-                        href="https://dradel-chat.takhaial.com"
-                        className="call-button btn-gold-outline absolute left-1/2 -translate-x-1/2 bottom-[12%] px-6 py-2.5 text-sm whitespace-nowrap"
+                        href={chatUrl || "https://dradel-chat.takhaial.com"}
+                        className="btn-outline-gold px-6 py-2.5 text-sm whitespace-nowrap rounded-full"
                     >
-                        Visit Website
+                        Go to Chat
                     </a>
                 )}
             </div>
+
             <audio ref={audioElement} preload="auto" playsInline loop={false}>
                 <source src={RINGTONE_SRC} type="audio/mpeg" />
             </audio>

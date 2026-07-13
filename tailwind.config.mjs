@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -8,12 +9,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        "primary-a1": "#c19b41",
-        "primary-a2": "#836a2c",
-        "secondary-a1": "#0b1d3a",
+        primary:     "var(--primary)",
+        background:  "var(--background)",
+        foreground:  "var(--foreground)",
+        card:        "var(--card)",
+        border:      "var(--border)",
+        muted:       "var(--muted)",
+        accent:      "var(--accent)",
       },
       fontFamily: {
-        cairo: ["var(--font-cairo)", "sans-serif"],
+        sans:  ["var(--font-geist-sans)", "sans-serif"],
+        cairo: ["var(--font-cairo)",      "sans-serif"],
+        serif: ["var(--font-cormorant)", "Georgia", "serif"],
       },
     },
   },

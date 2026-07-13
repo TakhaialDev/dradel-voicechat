@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Sun, Moon, MessageSquare } from "lucide-react";
 import PhoneCalling from "@/components/PhoneCalling";
 
-const CHAT_URL = process.env.NEXT_PUBLIC_CHAT_AGENT_URL || "https://dradel-chat.takhaial.com/";
+const CHAT_URL = process.env.NEXT_PUBLIC_CHAT_AGENT_URL || "https://chat-dradel.takhaial.com/";
 
 const PARTICLES = Array.from({ length: 20 }, (_, i) => ({
     id: i,

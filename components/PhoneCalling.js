@@ -160,7 +160,7 @@ const PhoneCalling = ({ chatUrl }) => {
                 <CallAndEndButton isCalling={isCalling} onClick={clickHandler} />
                 {!isCalling && !connecting && (
                     <a
-                        href={chatUrl || "https://dradel-chat.takhaial.com"}
+                        href={chatUrl || "https://chat-dradel.takhaial.com/"}
                         className="btn-outline-gold px-6 py-2.5 text-sm whitespace-nowrap rounded-full"
                     >
                         Go to Chat

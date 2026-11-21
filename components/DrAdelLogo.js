@@ -47,7 +47,7 @@ const DrAdelLogo = ({ isCalling = false }) => {
                 <Image
                     priority
                     loading="eager"
-                    src="/logo.png"
+                    src="/adel-bubble.png"
                     alt="Dr. Adel Quttainah"
                     width={400}
                     height={400}

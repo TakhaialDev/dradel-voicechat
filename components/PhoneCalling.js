@@ -166,6 +166,14 @@ const PhoneCalling = ({ chatUrl }) => {
                         Go to Chat
                     </a>
                 )}
+                {!isCalling && !connecting && (
+                    <a
+                        href="https://video-dradel.takhaial.com/"
+                        className="btn-outline-gold px-6 py-2.5 text-sm whitespace-nowrap rounded-full"
+                    >
+                        Video Call
+                    </a>
+                )}
             </div>
 
             <audio ref={audioElement} preload="auto" playsInline loop={false}>
